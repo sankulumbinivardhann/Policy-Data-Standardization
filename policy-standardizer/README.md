@@ -138,13 +138,35 @@ allowed policy types.
 
 ## AWS deployment steps
 
-1. **S3**: create the bucket with Block Public Access on, default encryption (SSE-S3) and versioning.
-2. **IAM**: a role allowing only `s3:GetObject`, `s3:PutObject` and `s3:ListBucket` on this bucket.
-3. **RDS PostgreSQL**: private (no public access); its security group allows port 5432 only from the EC2 security group.
-4. **EC2**: launch with the IAM role attached (so no access keys are needed).
-5. On EC2: `git clone <repo>`, create `.env` (S3_BUCKET, DB_HOST/NAME/USER, DB_SECRET_ID), then
-   `psql -h <rds-endpoint> -U <user> -d <db> -f sql/create_tables.sql`.
-6. Optional: a cron job, e.g. `0 2 * * * cd policy-standardizer && venv/bin/python -m src.pipeline --input /data/incoming --storage s3 --db postgres`.
+This is how the project is deployed (EC2 + cron, Amazon Linux 2023):
+
+```mermaid
+flowchart LR
+    U[Regional offices] -->|upload CSV| L[S3 landing/]
+    C[cron 02:00 IST] --> E[EC2 runner<br/>IAM role, no keys]
+    L -->|aws s3 sync| E
+    E -->|bronze / silver / gold reports| S[S3 bucket]
+    E -->|password| SM[Secrets Manager]
+    E -->|port 5432, private SG rule| R[(RDS PostgreSQL)]
+```
+
+1. **S3**: bucket with Block Public Access on, default encryption (SSE-S3) and versioning. New regional files are
+   uploaded to the `landing/` prefix.
+2. **RDS PostgreSQL**: created with "Manage master credentials in AWS Secrets Manager". The gold tables are created
+   automatically by the first pipeline run (`CREATE ... IF NOT EXISTS`), so no manual `psql` step is needed.
+3. **IAM role for EC2**: allows only `s3:ListBucket` on the bucket, `s3:GetObject` / `s3:PutObject` on its objects and
+   `secretsmanager:GetSecretValue` on the RDS secret, plus the AWS managed policy `AmazonSSMManagedInstanceCore` so
+   the server is reached with Session Manager (no SSH key, no open port 22).
+4. **Security groups**: the EC2 group has no inbound rules. The RDS group allows port 5432 from the EC2 group.
+5. **EC2**: launch Amazon Linux 2023 (`t4g.micro`) with the IAM role and paste `deploy/ec2_user_data.sh` as
+   "User data" after replacing its `<...>` placeholders. On first boot it installs Python 3.11, clones this repo,
+   installs the requirements, writes `.env` (no password, no access keys) and schedules
+   `/home/ec2-user/run_pipeline.sh` with cron every night at 02:00 India time (20:30 UTC).
+6. **Run on demand**: in Session Manager, `sudo -u ec2-user /home/ec2-user/run_pipeline.sh`.
+   Logs from scheduled runs go to `/home/ec2-user/pipeline.log`; first-boot setup logs to `/var/log/policy-setup.log`.
+7. **Update the code** on the server: `cd ~/Policy-Data-Standardization && git pull`.
+
+Note: the server clock is UTC, so `run_id` values created on EC2 are in UTC, while runs from a laptop use local time.
 
 **Optional Lambda trigger** (`lambda_handler.py`): set the S3 ObjectCreated trigger on a `landing/` prefix only
 (never on `bronze/`, or the pipeline's own upload would re-trigger it). pandas and pyarrow are too large for a plain
