@@ -22,6 +22,9 @@ DB_PORT = int(os.getenv("DB_PORT", "5432"))
 DB_NAME = os.getenv("DB_NAME", "")
 DB_USER = os.getenv("DB_USER", "")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")  # never hard-code; comes from .env only
+# Optional: name/ARN of the AWS Secrets Manager secret RDS created for the master password.
+# When set, the password is read from there at connect time, so it never sits in a file.
+DB_SECRET_ID = os.getenv("DB_SECRET_ID", "")
 
 # Metadata files that drive the pipeline
 SCHEMA_CONFIG_PATH = os.getenv("SCHEMA_CONFIG_PATH", "config/schema_config.json")

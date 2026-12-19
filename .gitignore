@@ -3,5 +3,3 @@
 venv/
 __pycache__/
 .pytest_cache/
-# Older first version of the project, kept locally for reference only
-_archive_v1/

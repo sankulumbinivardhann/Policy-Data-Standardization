@@ -24,12 +24,22 @@ SUMMARY_COLUMNS = ["run_id", "source_file", "region", "columns_detected", "colum
                    "valid_rows", "rejected_rows", "top_error", "reconciliation"]
 
 
+def db_password() -> str:
+    """Password from Secrets Manager if DB_SECRET_ID is set (RDS rotates it), otherwise from .env."""
+    if not settings.DB_SECRET_ID:
+        return settings.DB_PASSWORD
+    import boto3  # only needed when the password lives in Secrets Manager
+    client = boto3.client("secretsmanager", region_name=settings.AWS_REGION)
+    secret = client.get_secret_value(SecretId=settings.DB_SECRET_ID)["SecretString"]
+    return json.loads(secret)["password"]  # RDS stores {"username": ..., "password": ...}
+
+
 def get_connection(db_mode: str):
     """Open a connection to PostgreSQL (settings from .env) or to the local SQLite file."""
     if db_mode == "postgres":
         import psycopg2  # only needed in postgres mode
         return psycopg2.connect(host=settings.DB_HOST, port=settings.DB_PORT, dbname=settings.DB_NAME,
-                                user=settings.DB_USER, password=settings.DB_PASSWORD)
+                                user=settings.DB_USER, password=db_password(), connect_timeout=10)
     folder = os.path.dirname(settings.SQLITE_PATH)
     if folder:
         os.makedirs(folder, exist_ok=True)

@@ -96,6 +96,10 @@ pytest -q
 AWS credentials come only from the default credential chain: the EC2 IAM role, `aws configure`, or
 `AWS_PROFILE=<name>` in `.env`. No keys are ever written in code.
 
+The RDS password is best left out of `.env` entirely: set `DB_SECRET_ID` to the Secrets Manager secret that RDS
+created ("Manage master credentials in AWS Secrets Manager"). The loader reads the current password at connect
+time, so RDS can rotate it without breaking the pipeline. `DB_PASSWORD` is only used when `DB_SECRET_ID` is empty.
+
 ## Dataset and expected results
 
 The first 2 rows of each `data/input/` file come from the official problem statement; all other rows are synthetic
@@ -138,7 +142,7 @@ allowed policy types.
 2. **IAM**: a role allowing only `s3:GetObject`, `s3:PutObject` and `s3:ListBucket` on this bucket.
 3. **RDS PostgreSQL**: private (no public access); its security group allows port 5432 only from the EC2 security group.
 4. **EC2**: launch with the IAM role attached (so no access keys are needed).
-5. On EC2: `git clone <repo>`, create `.env` (S3_BUCKET, DB_*), then
+5. On EC2: `git clone <repo>`, create `.env` (S3_BUCKET, DB_HOST/NAME/USER, DB_SECRET_ID), then
    `psql -h <rds-endpoint> -U <user> -d <db> -f sql/create_tables.sql`.
 6. Optional: a cron job, e.g. `0 2 * * * cd policy-standardizer && venv/bin/python -m src.pipeline --input /data/incoming --storage s3 --db postgres`.
 
