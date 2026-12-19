@@ -110,6 +110,24 @@ def count_rows(conn, table: str) -> int:
     return cur.fetchone()[0]
 
 
+def fetch_table(conn, table: str) -> tuple[list[str], list[tuple]]:
+    """Read a whole gold table: (column names, rows)."""
+    if table not in GOLD_TABLES:  # table names cannot be SQL parameters, so allow only known ones
+        raise ValueError(f"Unknown table: {table}")
+    cur = conn.cursor()
+    cur.execute(f"SELECT * FROM {table}")
+    return [col[0] for col in cur.description], cur.fetchall()
+
+
+def export_gold(db_mode: str | None = None) -> dict[str, tuple[list[str], list[tuple]]]:
+    """Read every gold table after the load, so s3_io can write a copy for Athena."""
+    conn = get_connection(db_mode or settings.DB_MODE)
+    try:
+        return {table: fetch_table(conn, table) for table in sorted(GOLD_TABLES)}
+    finally:
+        conn.close()
+
+
 def load_gold(valid: list[dict], rejected: list[dict], summary_rows: list[dict],
               source_files: list[str], db_mode: str | None = None) -> dict:
     """Load all gold tables in one transaction and return the table row counts."""

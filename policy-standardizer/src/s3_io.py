@@ -2,6 +2,8 @@
 """Every layer uses the same key layout. In S3 mode the key is an S3 object key; in local mode it is
 a path under LOCAL_LAKE_DIR. So switching to the local backup changes nothing else in the code."""
 
+import datetime
+import decimal
 import functools
 import hashlib
 import io
@@ -120,3 +122,29 @@ def write_report(summary_rows: list[dict], run_id: str) -> str:
     """Save the processing summary for business users as CSV in gold/reports/."""
     key = f"gold/reports/processing_summary_{run_id}.csv"
     return _write_bytes(key, pd.DataFrame(summary_rows).to_csv(index=False).encode("utf-8"))
+
+
+def _plain_value(value):
+    """Turn database values into types every engine reads the same way (for the Athena copy)."""
+    if isinstance(value, dict):
+        return json.dumps(value)  # PostgreSQL JSONB arrives as a dict
+    if isinstance(value, decimal.Decimal):
+        return float(value)  # PostgreSQL NUMERIC
+    if isinstance(value, datetime.datetime):
+        return value.isoformat()  # timestamps are kept as ISO text
+    return value
+
+
+def write_gold_tables(tables: dict[str, tuple[list[str], list[tuple]]]) -> list[str]:
+    """Write each gold table as gold/<table>/<table>.parquet (overwritten every run) for Athena."""
+    keys = []
+    for table, (columns, rows) in tables.items():
+        df = pd.DataFrame([[_plain_value(v) for v in row] for row in rows], columns=columns)
+        for col in df.columns[df.dtypes == object]:  # text stays text even if a column is all empty,
+            df[col] = df[col].astype("string")     # so Athena always sees the same column types
+        if "policy_start_date" in df.columns:  # store as a real DATE in Parquet
+            df["policy_start_date"] = pd.to_datetime(df["policy_start_date"]).dt.date
+        buffer = io.BytesIO()
+        df.to_parquet(buffer, engine="pyarrow", index=False)
+        keys.append(_write_bytes(f"gold/{table}/{table}.parquet", buffer.getvalue()))
+    return keys

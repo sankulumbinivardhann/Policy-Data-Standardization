@@ -51,3 +51,14 @@ def test_rerun_does_not_duplicate_gold_rows(fresh_lake):
         assert db_loader.count_rows(conn, "policy_rejected") == 24
     finally:
         conn.close()
+
+
+def test_gold_tables_are_copied_to_parquet_for_athena(fresh_lake):
+    """After the load, every gold table is also written as gold/<table>/<table>.parquet."""
+    import pandas as pd
+    run_pipeline(["data/input", "data/demo"], storage_mode="local", db_mode="sqlite")
+    master = pd.read_parquet(fresh_lake / "gold/policy_master/policy_master.parquet")
+    rejected = pd.read_parquet(fresh_lake / "gold/policy_rejected/policy_rejected.parquet")
+    summary = pd.read_parquet(fresh_lake / "gold/processing_summary/processing_summary.parquet")
+    assert (len(master), len(rejected), len(summary)) == (38, 24, 4)
+    assert str(master["policy_start_date"].iloc[0]).count("-") == 2  # stored as a date

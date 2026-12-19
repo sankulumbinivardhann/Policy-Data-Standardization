@@ -3,3 +3,4 @@ lakehouse/
 __pycache__/
 .pytest_cache/
 venv/
+query_results/

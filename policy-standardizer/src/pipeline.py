@@ -5,7 +5,7 @@ import argparse
 import glob
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 from src import db_loader, mapper, report, s3_io, settings, standardizer, validator
 
@@ -65,7 +65,8 @@ def run_pipeline(input_dirs: list[str], storage_mode: str | None = None, db_mode
     """Run Bronze -> Silver -> Gold for every CSV in the input folders and return the summary rows."""
     s3_io.configure(mode=storage_mode)
     db_mode = db_mode or settings.DB_MODE
-    now = datetime.now()
+    # UTC everywhere, so run IDs from a laptop and from EC2 sort in true time order
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     run_id, load_date, load_timestamp = now.strftime("%Y%m%d_%H%M%S"), now.strftime("%Y-%m-%d"), now.isoformat()
     logger.info("Run %s started (storage=%s, db=%s)", run_id, s3_io.storage_mode, db_mode)
 
@@ -90,6 +91,8 @@ def run_pipeline(input_dirs: list[str], storage_mode: str | None = None, db_mode
     summary = report.build_summary(profiles, mapping_reports, valid, rejected, run_id, failures)
     logger.info("Step 5 - Gold: loading %s", db_mode)
     db_loader.load_gold(valid, rejected, summary, [p["source_file"] for p in profiles], db_mode)
+    # Same gold tables as Parquet in S3, so they can be queried with Amazon Athena
+    s3_io.write_gold_tables(db_loader.export_gold(db_mode))
     s3_io.write_report(summary, run_id)
     print("\n" + report.format_summary_table(summary) + "\n")
     return summary

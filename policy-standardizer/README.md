@@ -125,6 +125,58 @@ Run each line on a fresh `lakehouse/` folder:
 rejected as duplicates. Running the same command twice leaves `policy_master` and `policy_rejected` unchanged.
 `tests/test_pipeline.py` checks all of these numbers automatically.
 
+## Checking results in the gold layer
+
+After every load, check the outcome with the standard queries in `sql/gold_queries.sql`. No SQL client or password
+is needed: `src/query_gold.py` uses the same connection settings as the pipeline (RDS via `.env`, or local SQLite).
+
+```bash
+python -m src.query_gold                                  # list the checks
+python -m src.query_gold latest_run_summary               # per-file result of the last run
+python -m src.query_gold rejected_records                 # what was rejected and why
+python -m src.query_gold find_policy --policy-id P1013    # where one policy ended up
+python -m src.query_gold --all                            # every check
+python -m src.query_gold latest_run_summary --db sqlite   # check the local database instead
+python -m src.query_gold --all --image                    # also save each result as a PNG table
+```
+
+With `--image`, every result is also saved as a picture of the table in `query_results/<check>.png` (for slides,
+reports or sharing). Images show up to 40 rows; very long values such as `raw_record` are shortened with "...".
+
+| Check | Answers |
+|-------|---------|
+| `latest_run_summary` | Did my files load? Rows in, valid, rejected and reconciliation per file |
+| `run_history` | One line per run, newest first |
+| `reconciliation_problems` | Any file that lost rows or could not be read (normally empty) |
+| `rejected_records` | Every rejected row of the last load, with the reason and the original row |
+| `error_counts` | Which errors are most common, per region |
+| `find_policy` | Was this policy loaded or rejected, and why |
+| `policies_by_region`, `premium_by_region_type` | Business totals |
+| `data_quality_warnings` | Loaded policies with warnings (e.g. no customer ID from the source) |
+| `extra_attributes` | Region-specific columns kept from the source files |
+
+To add a check, append a block to `sql/gold_queries.sql` that starts with `-- name: <check_name>` and a one-line
+`--` description. It appears in the list automatically; use `:policy_id` for the policy ID parameter.
+The same queries can also be pasted into any SQL client (DBeaver, pgAdmin, a VS Code PostgreSQL extension).
+
+### Querying the gold layer in Amazon Athena
+
+After every load the pipeline also writes each gold table to S3 as Parquet (`gold/policy_master/`,
+`gold/policy_rejected/`, `gold/processing_summary/`, overwritten each run), so the same gold data can be queried
+with Athena without touching RDS.
+
+One-time setup (already done for this project's account):
+1. Create an Athena workgroup (here `policy-standardizer-wg`) whose query result location is
+   `s3://<your-bucket-name>/athena-results/`.
+2. In the Athena query editor, with that workgroup selected, run the statements in
+   `sql/athena/create_tables_athena.sql` (replace `<your-bucket-name>`). This creates the database `policy_gold`,
+   the three tables and the view `vw_premium_by_region_type`.
+
+Daily use: open the Athena console (region ap-south-1), choose workgroup `policy-standardizer-wg` and database
+`policy_gold`, paste a query from `sql/athena/athena_queries.sql` and click **Run**. Results appear below the editor
+and can be downloaded as CSV. Athena uses Trino SQL, e.g. `json_extract_scalar(raw_record, '$.Premium_Amount')`
+reads a field from the JSON columns and `date_trunc('month', policy_start_date)` groups by month.
+
 ## Onboarding a new region (no code change)
 
 1. Name the file `<Region>_<anything>.csv`, e.g. `NorthernIreland_Policies.csv`.
@@ -166,7 +218,7 @@ flowchart LR
    Logs from scheduled runs go to `/home/ec2-user/pipeline.log`; first-boot setup logs to `/var/log/policy-setup.log`.
 7. **Update the code** on the server: `cd ~/Policy-Data-Standardization && git pull`.
 
-Note: the server clock is UTC, so `run_id` values created on EC2 are in UTC, while runs from a laptop use local time.
+Note: `run_id`, `load_date` and `load_timestamp` are always in UTC, on a laptop and on EC2 alike, so runs sort in true time order.
 
 **Optional Lambda trigger** (`lambda_handler.py`): set the S3 ObjectCreated trigger on a `landing/` prefix only
 (never on `bronze/`, or the pipeline's own upload would re-trigger it). pandas and pyarrow are too large for a plain
@@ -193,5 +245,7 @@ Shared contracts: `tests/mock/mapped_records.json` (mapper output) and `tests/mo
 - **Encoding.** Bronze CSVs are read as UTF-8 (byte-order mark removed); if that fails, as Windows cp1252, so a "£" saved by Excel still works.
 - **`tests/__init__.py`** exists so plain `pytest` can import `src` from the project root.
 - **Storage override.** `s3_io.configure()` switches between S3 and local at run time (used by `--storage` and by the tests).
+- **matplotlib for result images.** The original stack had no plotting library; `matplotlib` was added only to
+  draw query results as PNG tables (`query_gold --image`). It is imported only when images are requested.
 - **Duplicates across files** are caught because all files are validated in one call; the first file (in the order of
   `--input`, then alphabetical) wins.
