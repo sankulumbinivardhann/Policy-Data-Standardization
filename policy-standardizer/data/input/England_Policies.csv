@@ -1,0 +1,3 @@
+PolicyID,CustomerID,CustomerName,PolicyType,Premium,StartDate
+P1001,C101,John Smith,Property,1500,2026-01-01
+P1002,C102,David Brown,Motor,2000,2026-02-01

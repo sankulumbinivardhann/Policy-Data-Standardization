@@ -1,0 +1,11 @@
+{
+  "mandatory_fields": ["policy_id", "customer_name", "policy_type", "premium_amount", "policy_start_date"],
+  "optional_fields": ["customer_id", "city"],
+  "numeric_fields": ["premium_amount"],
+  "positive_fields": ["premium_amount"],
+  "date_fields": ["policy_start_date"],
+  "date_formats": ["%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"],
+  "title_case_fields": ["policy_type"],
+  "allowed_values": { "policy_type": ["Property", "Motor"] },
+  "unique_fields": ["policy_id"]
+}

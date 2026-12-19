@@ -1,0 +1,6 @@
+pandas
+pyarrow
+boto3
+psycopg2-binary
+python-dotenv
+pytest

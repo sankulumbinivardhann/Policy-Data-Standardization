@@ -1,0 +1,16 @@
+{
+  "standard_fields": [
+    "policy_id", "customer_id", "customer_name", "policy_type",
+    "premium_amount", "policy_start_date", "city"
+  ],
+  "aliases": {
+    "policy_id":         ["PolicyID", "Policy_Number", "PolicyNo", "Policy Ref"],
+    "customer_id":       ["CustomerID", "Cust_ID", "Client_ID"],
+    "customer_name":     ["CustomerName", "Customer_Name", "InsuredName", "Policy Holder", "Client Name"],
+    "policy_type":       ["PolicyType", "Insurance_Type", "PolicyCategory", "Cover Type"],
+    "premium_amount":    ["Premium", "Premium_Amount", "AnnualPremium"],
+    "policy_start_date": ["StartDate", "Effective_Date", "CommencementDate", "Inception Date"],
+    "city":              ["City", "Town"]
+  },
+  "fuzzy_match_cutoff": 0.8
+}
