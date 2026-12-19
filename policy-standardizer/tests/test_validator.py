@@ -53,7 +53,8 @@ def test_duplicate_id_first_one_wins():
 
 def test_disallowed_policy_type():
     _, rejected = run([make_record(policy_type="travel")])
-    assert rejected[0]["error_description"] == "policy_type: 'Travel' not in allowed values [Property, Motor]"
+    allowed = ", ".join(RULES["allowed_values"]["policy_type"])  # read from config, not hard-coded
+    assert rejected[0]["error_description"] == f"policy_type: 'Travel' not in allowed values [{allowed}]"
 
 
 def test_amount_and_date_formats_are_standardized():

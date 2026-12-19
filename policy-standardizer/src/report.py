@@ -54,12 +54,12 @@ def build_summary(profiles: list[dict], mapping_reports: dict[str, dict], valid:
 
 def format_summary_table(rows: list[dict]) -> str:
     """A fixed-width console table with a TOTAL line."""
-    header = f"{'File':<30} {'Region':<16} {'Rows':>5} {'Valid':>6} {'Rejected':>9}  {'Recon':<7} Top error"
+    header = f"{'File':<38} {'Region':<16} {'Rows':>5} {'Valid':>6} {'Rejected':>9}  {'Recon':<7} Top error"
     lines = [header, "-" * len(header)]
     for r in rows:
-        lines.append(f"{r['source_file']:<30} {r['region']:<16} {r['rows_in']:>5} {r['valid_rows']:>6} "
+        lines.append(f"{r['source_file']:<38} {r['region']:<16} {r['rows_in']:>5} {r['valid_rows']:>6} "
                      f"{r['rejected_rows']:>9}  {r['reconciliation']:<7} {r['top_error']}")
     totals = [sum(r[key] for r in rows) for key in ("rows_in", "valid_rows", "rejected_rows")]
     lines.append("-" * len(header))
-    lines.append(f"{'TOTAL':<30} {'':<16} {totals[0]:>5} {totals[1]:>6} {totals[2]:>9}")
+    lines.append(f"{'TOTAL':<38} {'':<16} {totals[0]:>5} {totals[1]:>6} {totals[2]:>9}")
     return "\n".join(lines)

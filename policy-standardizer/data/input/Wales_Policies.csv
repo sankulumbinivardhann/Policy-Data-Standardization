@@ -1,3 +1,17 @@
 PolicyNo,InsuredName,PolicyCategory,AnnualPremium,CommencementDate
 P3001,Robert Jones,Property,2200,2026-03-01
 P3002,Emma Davies,Motor,-500,2026-04-01
+P3003,Rhys Williams,Property,1950,2026-04-12
+P3004,Cerys Evans,Motor,1100,2026-05-03
+P3005,Gareth Morgan,Liability,3600,2026-05-27
+P3006,Megan Lewis,Property,1425.25,2026-06-15
+P3007,Dylan Thomas,Marine,4800,2026-07-08
+P3008,Bethan Price,Motor,1350,2026-07-29
+P3009,Owain Rees,Property,,2026-08-11
+,Ffion Parry,Motor,1250,2026-08-25
+P3011,Aled Griffiths,Liability,2900,TBC
+P3012,Nia Hughes,Cyber,1700,2026-09-14
+P3004,Iwan Pugh,Property,2050,2026-09-30
+P3014,,Motor,1050,2026-10-12
+P3015,Seren Jenkins,property,"1,800",2026-10-21
+P3016,Huw Bowen,Motor,1600,12/11/2026

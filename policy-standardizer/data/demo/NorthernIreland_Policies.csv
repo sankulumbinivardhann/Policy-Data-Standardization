@@ -1,3 +1,9 @@
-Policy Num,Policy Holder,Cover Type,Annual Premium,Inception Date,County
-P4001,Liam Murphy,Property,"£1,250.00",15/03/2026,Antrim
-P4002,Aoife Kelly,Motor,950,01/04/2026,Down
+inception,holder,county,ref_no,gross_premium_gbp,cover_type
+01/03/2026,Siobhan O'Neill,Antrim,NI4001,2400,Property
+15/03/2026,Ciaran McGuigan,Down,NI4002,1150,Motor
+02/04/2026,Niamh Doherty,Armagh,NI4003,3300,Liability
+20/04/2026,Padraig Quinn,Antrim,NI4004,5100,Marine
+05/05/2026,Aoife Kelly,Tyrone,NI4005,n/a,Motor
+18/05/2026,Declan Brady,Fermanagh,NI4006,1980,Property
+01/06/2026,,Down,NI4007,1400,Motor
+2026-06-20,Orla Gallagher,Londonderry,NI4008,2650,Property

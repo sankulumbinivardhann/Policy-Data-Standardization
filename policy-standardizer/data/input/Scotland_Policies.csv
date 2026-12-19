@@ -1,3 +1,18 @@
 Customer_Name,Policy_Number,Premium_Amount,Insurance_Type,Effective_Date,City
 James Wilson,P2001,1800,Property,2026-01-15,Edinburgh
 Sarah Taylor,P2002,ABC,Motor,2026-02-10,Glasgow
+Fraser MacDonald,P2003,2300,Property,2026-03-02,Aberdeen
+Eilidh Campbell,P2004,1450,Motor,2026-03-21,Dundee
+Callum Murray,P2005,3900,Liability,2026-04-08,Inverness
+Struan Reid,P2006,6200,Marine,2026-04-30,Aberdeen
+Isla Stewart,P2007,1125.75,Property,2026-05-14,Stirling
+Angus Fraser,P2008,980,Motor,2026-06-02,Perth
+Morag Ross,P2009,2750,Property,2026-06-19,Edinburgh
+Hamish Grant,,1500,Motor,2026-07-01,Glasgow
+,P2011,1700,Property,2026-07-15,Glasgow
+Kirsty Bell,P2012,-1200,Liability,2026-08-03,Paisley
+Duncan Kerr,P2013,2100,Property,31/02/2026,Falkirk
+Rory Burns,P2003,2600,Motor,2026-08-22,Ayr
+Catriona Boyd,P2015,1800,Travel,2026-09-04,Perth
+Alasdair Hunter,P2016,"£2,050.00",Property,2026-09-18,
+Fiona Gray,P2017,1675,motor ,10/10/2026,Edinburgh

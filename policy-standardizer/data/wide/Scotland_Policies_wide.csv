@@ -1,0 +1,18 @@
+Sales_Channel,Premium_Amount,Customer_Name,Sum_Insured,Policy_Number,Insurance_Type,End_Date,City,Cover_Level,Effective_Date,Currency,Postcode
+Broker,1800,James Wilson,250000,P2001,Property,2027-01-14,Edinburgh,Basic,2026-01-15,GBP,DD1 1DD
+Direct,ABC,Sarah Taylor,500000,P2002,Motor,2027-02-09,Glasgow,Basic,2026-02-10,GBP,G1 1XQ
+Broker,2300,Fraser MacDonald,500000,P2003,Property,2027-03-01,Aberdeen,Standard,2026-03-02,GBP,AB10 1AB
+Direct,1450,Eilidh Campbell,250000,P2004,Motor,2027-03-20,Dundee,Basic,2026-03-21,GBP,DD1 1DD
+Broker,3900,Callum Murray,100000,P2005,Liability,2027-04-07,Inverness,Basic,2026-04-08,GBP,DD1 1DD
+Direct,6200,Struan Reid,250000,P2006,Marine,2027-04-29,Aberdeen,Premium,2026-04-30,GBP,DD1 1DD
+Broker,1125.75,Isla Stewart,500000,P2007,Property,2027-05-13,Stirling,Standard,2026-05-14,GBP,EH1 1YZ
+Broker,980,Angus Fraser,500000,P2008,Motor,2027-06-01,Perth,Premium,2026-06-02,GBP,AB10 1AB
+Direct,2750,Morag Ross,100000,P2009,Property,2027-06-18,Edinburgh,Standard,2026-06-19,GBP,DD1 1DD
+Direct,1500,Hamish Grant,500000,,Motor,2027-06-30,Glasgow,Basic,2026-07-01,GBP,DD1 1DD
+Broker,1700,,500000,P2011,Property,2027-07-14,Glasgow,Standard,2026-07-15,GBP,AB10 1AB
+Broker,-1200,Kirsty Bell,500000,P2012,Liability,2027-08-02,Paisley,Basic,2026-08-03,GBP,DD1 1DD
+Direct,2100,Duncan Kerr,250000,P2013,Property,,Falkirk,Premium,31/02/2026,GBP,DD1 1DD
+Direct,2600,Rory Burns,250000,P2003,Motor,2027-08-21,Ayr,Basic,2026-08-22,GBP,EH1 1YZ
+Direct,1800,Catriona Boyd,100000,P2015,Travel,2027-09-03,Perth,Standard,2026-09-04,GBP,AB10 1AB
+Direct,"£2,050.00",Alasdair Hunter,250000,P2016,Property,2027-09-17,,Basic,2026-09-18,GBP,DD1 1DD
+Broker,1675,Fiona Gray,250000,P2017,motor ,09/10/2027,Edinburgh,Basic,10/10/2026,GBP,DD1 1DD

@@ -1,6 +1,0 @@
-PolicyID,CustomerID,CustomerName,PolicyType,Premium,StartDate
-P5001,C501,,Property,1200,2026-05-01
-P5002,C502,Anna Lee,Motor,1300,2026-13-45
-P1001,C101,John Smith,Property,1500,2026-01-01
-P5003,C503,Mark Hill,travel,900,2026-06-01
-P5004,C504,Nina Shah,property,"1,750",05/06/2026

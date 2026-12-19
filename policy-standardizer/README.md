@@ -96,17 +96,41 @@ pytest -q
 AWS credentials come only from the default credential chain: the EC2 IAM role, `aws configure`, or
 `AWS_PROFILE=<name>` in `.env`. No keys are ever written in code.
 
-Expected result for `--input data/input data/demo`: 13 rows, 7 valid, 6 rejected, every file `PASS`.
-Running it again leaves `policy_master` (7) and `policy_rejected` (6) unchanged.
+## Dataset and expected results
+
+The first 2 rows of each `data/input/` file come from the official problem statement; all other rows are synthetic
+test data with seeded quality issues (missing IDs and names, bad premiums, invalid dates, duplicates, unknown types).
+
+| Folder | Purpose |
+|--------|---------|
+| `data/input/` | Main run: England (6 columns), Scotland (6), Wales (5) |
+| `data/demo/` | New region, Northern Ireland, onboarded by config change only |
+| `data/shuffled/` | England with its columns in a different order |
+| `data/wide/` | The three regions with extra region-specific columns (10, 12 and 8 columns) |
+
+Run each line on a fresh `lakehouse/` folder:
+
+| Command | Rows | Valid | Rejected |
+|---------|------|-------|----------|
+| `--input data/input` (England 21 → 13/8, Scotland 17 → 10/7, Wales 16 → 9/7) | 54 | 32 | 22 |
+| `--input data/input data/demo` (Northern Ireland 8 → 6/2) | 62 | 38 | 24 |
+| `--input data/shuffled` | 21 | 13 | 8 |
+| `--input data/wide` | 54 | 32 | 22 |
+
+`shuffled/` and `wide/` reuse the policy IDs of `input/`. Never run them together with `input/`, or their rows are
+rejected as duplicates. Running the same command twice leaves `policy_master` and `policy_rejected` unchanged.
+`tests/test_pipeline.py` checks all of these numbers automatically.
 
 ## Onboarding a new region (no code change)
 
 1. Name the file `<Region>_<anything>.csv`, e.g. `NorthernIreland_Policies.csv`.
-2. If a column name is not recognised, add it to the matching list in `config/schema_config.json`, e.g.
-   `"policy_id": [..., "Policy Num"]`. Close spellings are often already caught by fuzzy matching (cutoff 0.8).
+2. If a column name is not recognised, add it to the matching list in `config/schema_config.json`. Northern Ireland
+   was onboarded this way: `ref_no`, `holder`, `gross_premium_gbp`, `inception` and `county` were added as aliases.
+   Close spellings (e.g. "Policy Num" for "PolicyNo") are caught by fuzzy matching (cutoff 0.8) without any change.
 3. Run the pipeline. The summary shows fuzzy matches, unmapped columns and missing fields for each file.
 
-New business rules (another allowed policy type, a new date format) go in `config/rules_config.json` the same way.
+New business rules go in `config/rules_config.json` the same way; for example Liability and Marine were added to the
+allowed policy types.
 
 ## AWS deployment steps
 

@@ -1,0 +1,17 @@
+CommencementDate,PolicyCategory,InsuredName,PolicyNo,ExpiryDate,PaymentFrequency,AnnualPremium,CurrencyCode
+2026-03-01,Property,Robert Jones,P3001,2027-02-28,Annual,2200,GBP
+2026-04-01,Motor,Emma Davies,P3002,2027-03-31,Annual,-500,GBP
+2026-04-12,Property,Rhys Williams,P3003,2027-04-11,Annual,1950,GBP
+2026-05-03,Motor,Cerys Evans,P3004,2027-05-02,Annual,1100,GBP
+2026-05-27,Liability,Gareth Morgan,P3005,2027-05-26,Monthly,3600,GBP
+2026-06-15,Property,Megan Lewis,P3006,2027-06-14,Annual,1425.25,GBP
+2026-07-08,Marine,Dylan Thomas,P3007,2027-07-07,Monthly,4800,GBP
+2026-07-29,Motor,Bethan Price,P3008,2027-07-28,Monthly,1350,GBP
+2026-08-11,Property,Owain Rees,P3009,2027-08-10,Annual,,GBP
+2026-08-25,Motor,Ffion Parry,,2027-08-24,Annual,1250,GBP
+TBC,Liability,Aled Griffiths,P3011,,Monthly,2900,GBP
+2026-09-14,Cyber,Nia Hughes,P3012,2027-09-13,Monthly,1700,GBP
+2026-09-30,Property,Iwan Pugh,P3004,2027-09-29,Monthly,2050,GBP
+2026-10-12,Motor,,P3014,2027-10-11,Annual,1050,GBP
+2026-10-21,property,Seren Jenkins,P3015,2027-10-20,Annual,"1,800",GBP
+12/11/2026,Motor,Huw Bowen,P3016,11/11/2027,Monthly,1600,GBP

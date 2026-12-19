@@ -6,6 +6,6 @@
   "date_fields": ["policy_start_date"],
   "date_formats": ["%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"],
   "title_case_fields": ["policy_type"],
-  "allowed_values": { "policy_type": ["Property", "Motor"] },
+  "allowed_values": { "policy_type": ["Property", "Motor", "Liability", "Marine"] },
   "unique_fields": ["policy_id"]
 }

@@ -37,19 +37,43 @@ def test_official_files_map_every_column():
 def test_shuffled_columns_give_identical_records():
     """Column order must not matter: the shuffled England file gives the same records."""
     _, normal = map_file("data/input/England_Policies.csv")
-    _, shuffled = map_file("tests/fixtures/England_Policies_shuffled.csv")
+    _, shuffled = map_file("data/shuffled/England_Policies_ColumnsShuffled.csv")
     strip = lambda rows: [{k: v for k, v in r.items() if k not in METADATA_KEYS} for r in rows]
+    assert len(normal) == 21
     assert strip(normal) == strip(shuffled)
 
 
-def test_new_region_uses_fuzzy_match_and_keeps_extra_column():
-    """Northern Ireland: "Policy Num" is a fuzzy match and "County" goes to extra_attributes."""
+def test_new_region_is_onboarded_by_config_only():
+    """Northern Ireland's own column names map through the aliases added to schema_config.json."""
     result, records = map_file("data/demo/NorthernIreland_Policies.csv")
-    assert result["mapping"]["Policy Num"] == "policy_id"
-    assert result["match_type"]["Policy Num"] == "fuzzy"
-    assert result["unmapped"] == ["County"]
-    assert records[0]["extra_attributes"] == {"County": "Antrim"}
+    assert result["mapping"] == {"inception": "policy_start_date", "holder": "customer_name", "county": "city",
+                                 "ref_no": "policy_id", "gross_premium_gbp": "premium_amount",
+                                 "cover_type": "policy_type"}
+    assert result["unmapped"] == []
+    assert result["missing_fields"] == ["customer_id"]
     assert records[0]["region"] == "NorthernIreland"
+
+
+def test_fuzzy_match_catches_close_spelling():
+    """A header that is close to an alias, but not exact, is still mapped and marked "fuzzy"."""
+    result = mapper.detect_and_map(["Policy Num"], SCHEMA)
+    assert result["mapping"] == {"Policy Num": "policy_id"}
+    assert result["match_type"] == {"Policy Num": "fuzzy"}
+
+
+def test_wide_files_keep_extra_columns_out_of_standard_fields():
+    """Region-specific extras go to extra_attributes; EndDate/ExpiryDate never become the start date."""
+    expected_extras = {
+        "England_Policies_wide.csv": ["BrokerCode", "EndDate", "Currency", "RiskPostcode"],
+        "Scotland_Policies_wide.csv": ["Sales_Channel", "Sum_Insured", "End_Date", "Cover_Level",
+                                       "Currency", "Postcode"],
+        "Wales_Policies_wide.csv": ["ExpiryDate", "PaymentFrequency", "CurrencyCode"],
+    }
+    for file_name, extras in expected_extras.items():
+        result, records = map_file(f"data/wide/{file_name}")
+        assert result["unmapped"] == extras
+        assert result["match_type"] and set(result["match_type"].values()) == {"exact"}
+        assert set(records[0]["extra_attributes"]) == set(extras)
 
 
 def test_scotland_reports_missing_customer_id():

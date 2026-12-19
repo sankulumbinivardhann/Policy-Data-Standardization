@@ -4,13 +4,13 @@
     "premium_amount", "policy_start_date", "city"
   ],
   "aliases": {
-    "policy_id":         ["PolicyID", "Policy_Number", "PolicyNo", "Policy Ref"],
+    "policy_id":         ["PolicyID", "Policy_Number", "PolicyNo", "Policy Ref", "ref_no"],
     "customer_id":       ["CustomerID", "Cust_ID", "Client_ID"],
-    "customer_name":     ["CustomerName", "Customer_Name", "InsuredName", "Policy Holder", "Client Name"],
+    "customer_name":     ["CustomerName", "Customer_Name", "InsuredName", "Policy Holder", "Client Name", "holder"],
     "policy_type":       ["PolicyType", "Insurance_Type", "PolicyCategory", "Cover Type"],
-    "premium_amount":    ["Premium", "Premium_Amount", "AnnualPremium"],
-    "policy_start_date": ["StartDate", "Effective_Date", "CommencementDate", "Inception Date"],
-    "city":              ["City", "Town"]
+    "premium_amount":    ["Premium", "Premium_Amount", "AnnualPremium", "gross_premium_gbp"],
+    "policy_start_date": ["StartDate", "Effective_Date", "CommencementDate", "Inception Date", "inception"],
+    "city":              ["City", "Town", "county"]
   },
   "fuzzy_match_cutoff": 0.8
 }

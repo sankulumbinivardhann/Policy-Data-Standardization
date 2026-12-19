@@ -1,3 +1,22 @@
 PolicyID,CustomerID,CustomerName,PolicyType,Premium,StartDate
 P1001,C101,John Smith,Property,1500,2026-01-01
 P1002,C102,David Brown,Motor,2000,2026-02-01
+P1003,C103,Oliver Hughes,Liability,3200,2026-03-15
+P1004,C104,Amelia Clarke,Property,1750.50,2026-04-01
+P1005,C105,George Taylor,Marine,5400,2026-04-20
+P1006,C106,Isla Roberts,Motor,950,2026-05-05
+P1007,C107,Harry Evans,Property,2100,2026-05-18
+P1008,C108,Poppy Walker,Motor,1300,2026-06-01
+P1009,C109,Jack Wright,Liability,4100,2026-06-30
+P1010,C110,Grace Thompson,Property,1850,2026-07-12
+,C111,Noah White,Motor,1200,2026-07-20
+P1012,C112,,Property,1600,2026-08-01
+P1013,C113,Lily Green,Property,N/A,2026-08-10
+P1014,C114,Leo Hall,Motor,-750,2026-08-15
+P1015,C115,Mia Allen,Liability,2500,2026-13-05
+P1001,C116,Ethan Young,Motor,1100,2026-09-01
+P1017,C117,Ruby King,Pet,400,2026-09-10
+P1018,C118,Alfie Scott,  property ,1450,2026-09-25
+P1019,,Freya Adams,MOTOR,"£1,250.00",2026-10-01
+P1020,C120,Charlie Baker,Property,0,2026-10-05
+P1021,C121,Daisy Turner,Motor,1900,05/11/2026
